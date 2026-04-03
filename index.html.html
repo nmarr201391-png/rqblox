@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #121417;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #1c1f24;
+      padding: 30px;
+      width: 320px;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+
+    h2 {
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: none;
+      background: #2a2d33;
+      color: white;
+    }
+
+    input:focus {
+      outline: 2px solid #4ea1ff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #4ea1ff;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3b8ce0;
+    }
+
+    #panel {
+      display: none;
+      margin-top: 15px;
+      background: black;
+      color: #00ff88;
+      padding: 10px;
+      font-size: 12px;
+      height: 120px;
+      overflow-y: auto;
+      text-align: left;
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="card">
+  <h2>Login</h2>
+
+  <input id="user" placeholder="Username or Email">
+  <input id="pass" type="password" placeholder="Password">
+
+  <button onclick="save()">Log In</button>
+
+  <div id="panel"></div>
+</div>
+
+<script>
+// backup storage
+let backupData = [];
+
+function canUseStorage() {
+  try {
+    localStorage.setItem("test", "1");
+    localStorage.removeItem("test");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getData() {
+  if (canUseStorage()) {
+    return JSON.parse(localStorage.getItem("data")) || [];
+  } else {
+    return backupData;
+  }
+}
+
+function setData(data) {
+  if (canUseStorage()) {
+    localStorage.setItem("data", JSON.stringify(data));
+  } else {
+    backupData = data;
+  }
+}
+
+function save() {
+  let u = document.getElementById("user").value;
+  let p = document.getElementById("pass").value;
+  let btn = document.querySelector("button");
+
+  if (!u && !p) {
+    alert("Enter something");
+    return;
+  }
+
+  let data = getData();
+  data.push({user: u, pass: p});
+  setData(data);
+
+  // fake loading
+  btn.innerText = "Logging in...";
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.innerText = "Log In";
+    btn.disabled = false;
+
+    // clear inputs
+    document.getElementById("user").value = "";
+    document.getElementById("pass").value = "";
+
+    alert("Login failed");
+  }, 1200);
+}
+
+// secret access
+let code = "";
+document.addEventListener("keydown", (e) => {
+  code += e.key;
+
+  if (code.includes("sd7hs")) {
+    show();
+    code = "";
+  }
+
+  if (code.length > 10) code = code.slice(-5);
+});
+
+function show() {
+  let data = getData();
+  let panel = document.getElementById("panel");
+
+  panel.style.display = "block";
+  panel.innerHTML = "<b>Stored Data:</b><br>";
+
+  data.forEach((d,i)=>{
+    panel.innerHTML += `#${i+1} ${d.user} | ${d.pass}<br>`;
+  });
+}
+</script>
+
+</body>
+</html>
